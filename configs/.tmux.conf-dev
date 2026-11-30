@@ -84,7 +84,7 @@ status_mem="#(free -hm | awk '/Mem/{print $3\"/\"$2}')"
 status_uptime="Up #(awk '{s=int($1); d=s/86400; s%=86400; h=s/3600; s%=3600; m=s/60; printf(\"%%dd %%dh %%dm\", d,h,m)}' /proc/uptime)"
 status_date="%a %b %d"
 status_time="%I:%M %p"
-set -g status-left " #{server_sessions} | #S |"
+set -g status-left " #S |"
 set -g status-right "| ${status_ip} | ${status_mem} | ${status_uptime} | ${status_date} | ${status_time} "
 
 # Window status
