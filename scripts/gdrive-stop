@@ -2,5 +2,28 @@
 
 set -euo pipefail
 
+red="$(tput setaf 1 2>/dev/null || true)"
+green="$(tput setaf 2 2>/dev/null || true)"
+yellow="$(tput setaf 3 2>/dev/null || true)"
+bold="$(tput bold 2>/dev/null || true)"
+reset="$(tput sgr0 2>/dev/null || true)"
+bel="$(tput bel 2>/dev/null || true)"
+readonly red green yellow bold reset bel
+
+success() { local msg="$*"; printf '%s\n' "${green}${bold}success: ${msg}${reset}"; }
+info() { local msg="$*"; printf '%s\n' "${yellow}${bold}info: ${msg}${reset}"; }
+err() { local msg="$*"; printf '%s\n' "${red}${bold}error: ${msg}${reset}${bel}" >&2; }
+die() { err "$@"; exit 1; }
+
+info 'stopping rclone gdrive services...'
+
 sudo systemctl stop mnt-gdrive-crypt.service \
-  && sudo systemctl stop mnt-gdrive.service
+  && sudo systemctl stop mnt-gdrive.service \
+  || die 'failed to stop rclone gdrive services'
+
+success 'rclone gdrive services stopped'
+
+sudo systemctl status --no-pager \
+    mnt-gdrive.service \
+    mnt-gdrive-crypt.service \
+  || true

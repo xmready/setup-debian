@@ -2,4 +2,6 @@
 
 set -euo pipefail
 
-sudo systemctl status --no-pager mnt-gdrive.service mnt-gdrive-crypt.service
+sudo systemctl status --no-pager \
+    mnt-gdrive.service \
+    mnt-gdrive-crypt.service

@@ -15,8 +15,9 @@ info() { local msg="$*"; printf '%s\n' "${yellow}${bold}info: ${msg}${reset}"; }
 err() { local msg="$*"; printf '%s\n' "${red}${bold}error: ${msg}${reset}${bel}" >&2; }
 die() { err "$@"; exit 1; }
 
-info 'backing up vault files...' \
-  && rclone bisync "$HOME" vault:backups/home \
+info 'syncing vault files...'
+
+rclone bisync "$HOME" vault:backups/home \
     --include '{Desktop,Documents,Music,Pictures,Videos}/**' \
     --include '{accounting,keepass,monero,sparrow}/**' \
     --include '{.ssh,.gnupg}/**' \
@@ -32,9 +33,18 @@ info 'backing up vault files...' \
     --verbose \
     --progress \
     --fix-case \
-  && success 'vault files backed up' \
-  && info 'starting rclone gdrive services...' \
-  && sudo systemctl start mnt-gdrive.service \
+  || die 'failed to sync vault files'
+
+success 'vault files synced'
+
+info 'starting rclone gdrive services...'
+
+sudo systemctl start mnt-gdrive.service \
   && sudo systemctl start mnt-gdrive-crypt.service \
-  && sudo systemctl status --no-pager mnt-gdrive.service mnt-gdrive-crypt.service \
-  && success 'rclone gdrive services started'
+  || die 'failed to start rclone gdrive services'
+
+success 'rclone gdrive services started'
+
+sudo systemctl status --no-pager \
+    mnt-gdrive.service \
+    mnt-gdrive-crypt.service
