@@ -46,7 +46,7 @@ main() {
 
   remote_url='https://github.com'
   setup_remote_name='xmready/setup-debian'
-  version='v2.6.0'
+  version='v2.7.0'
   release_url="${remote_url}/${setup_remote_name}/releases/download/${version}"
   bundle_name="setup-debian-${version}"
   bundle_filename="${bundle_name}.tar.gz"
