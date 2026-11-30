@@ -43,7 +43,8 @@ main() {
   remote_raw_url='https://raw.githubusercontent.com'
   setup_remote_name='xmready/setup-debian'
   version="${1:-main}"
-  setup_configs_url="${remote_raw_url}/${setup_remote_name}/${version}/configs"
+  setup_base_url="${2:-${remote_raw_url}/${setup_remote_name}/${version}}"
+  setup_configs_url="${setup_base_url}/configs"
   vimrc_url="${setup_configs_url}/${vimrc_filename}-dev"
   vimrc_root_path="/root/.config/vim/${vimrc_filename}"
   vimrc_root_url="${setup_configs_url}/${vimrc_filename}-root"
@@ -51,7 +52,7 @@ main() {
   plug_remote_name='junegunn/vim-plug'
   plug_url="${remote_raw_url}/${plug_remote_name}/master/plug.vim"
   templates_path="${vim_conf_path}/templates"
-  templates_url="${remote_raw_url}/${setup_remote_name}/${version}/templates"
+  templates_url="${setup_base_url}/templates"
   templates_list='skeleton.html'
 
   info 'installing Vim...'

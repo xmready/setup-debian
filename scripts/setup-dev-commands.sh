@@ -31,7 +31,8 @@ main() {
   remote_raw_url='https://raw.githubusercontent.com'
   setup_remote_name='xmready/setup-debian'
   version="${1:-main}"
-  setup_scripts_url="${remote_raw_url}/${setup_remote_name}/${version}/scripts"
+  setup_base_url="${2:-${remote_raw_url}/${setup_remote_name}/${version}}"
+  setup_scripts_url="${setup_base_url}/scripts"
   commands=(
     'autoupgrade-dev'
     'vm-keys'

@@ -66,7 +66,8 @@ main() {
   remote_raw_url='https://raw.githubusercontent.com'
   setup_remote_name='xmready/setup-debian'
   version="${1:-main}"
-  setup_configs_url="${remote_raw_url}/${setup_remote_name}/${version}/configs"
+  setup_base_url="${2:-${remote_raw_url}/${setup_remote_name}/${version}}"
+  setup_configs_url="${setup_base_url}/configs"
   stamps_conf_url="${setup_configs_url}/${stamps_conf_filename}"
   host_key_path='/etc/ssh/ssh_host_ed25519_key'
   ssh_conf_filename='90-ssh-hardening.conf'

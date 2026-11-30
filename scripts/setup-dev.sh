@@ -25,13 +25,17 @@ err() { local msg="$*"; printf '%s\n' "${red}${bold}error: ${msg}${reset}${bel}"
 die() { err "$@"; exit 1; }
 
 tmp_path='/tmp'
+stage_path=''
 
 cleanup() {
   local status=$?
+
+  if [[ -n "$stage_path" ]]; then
+    rm -rf -- "$stage_path"
+  fi
+
   if [[ "$status" -eq 0 ]]; then
     rm -f -- "$tmp_path"/setup-*.sh "$tmp_path"/SHA256SUMS_*
-  else
-    rm -f -- "$tmp_path"/setup-dev-*.sh "$tmp_path"/setup-apt*.sh
   fi
 }
 
@@ -40,22 +44,14 @@ main() {
 
   sudo --validate || die 'sudo authentication failed'
 
-  info 'downloading setup files...'
-
   remote_url='https://github.com'
-  remote_raw_url='https://raw.githubusercontent.com'
   setup_remote_name='xmready/setup-debian'
-  setup_dev_filename='setup-dev.sh'
-  setup_dev_path="${tmp_path}/${setup_dev_filename}"
   version='v2.6.0'
-  setup_scripts_url="${remote_raw_url}/${setup_remote_name}/${version}/scripts"
-  setup_dev_url="${setup_scripts_url}/${setup_dev_filename}"
-
-  if [[ ! -f "$setup_dev_path" ]]; then
-    curl --fail --location --show-error --silent --output "$setup_dev_path" "$setup_dev_url" \
-      || die "download failed for ${setup_dev_url}"
-  fi
-
+  release_url="${remote_url}/${setup_remote_name}/releases/download/${version}"
+  bundle_name="setup-debian-${version}"
+  bundle_filename="${bundle_name}.tar.gz"
+  sha256sums_filename='SHA256SUMS_DEV'
+  sha256sums_path="${tmp_path}/${sha256sums_filename}"
   setup_files=(
     'setup-dev-apt.sh'
     'setup-dev-git.sh'
@@ -71,33 +67,43 @@ main() {
 
   trap cleanup EXIT
 
-  for file in "${setup_files[@]}"; do
-    outfile="${tmp_path}/${file}"
+  info 'downloading setup files...'
 
-    curl --fail --location --show-error --silent --output "$outfile" "${setup_scripts_url}/${file}" \
-      || die "download failed for ${file}"
-  done
+  stage_path="$(mktemp --directory "${tmp_path}/setup-debian.XXXXXXXXXX")" \
+    || die 'failed to create a staging directory'
+
+  bundle_path="${stage_path}/${bundle_filename}"
+  source_path="${stage_path}/${bundle_name}"
+
+  if [[ ! -f "$sha256sums_path" ]]; then
+    curl --fail --location --show-error --silent --output "$sha256sums_path" "${release_url}/${sha256sums_filename}" \
+      || die "download failed for ${sha256sums_filename}"
+  fi
+
+  curl --fail --location --show-error --silent --output "$bundle_path" "${release_url}/${bundle_filename}" \
+    || die "download failed for ${bundle_filename}"
 
   success 'setup files downloaded'
 
-  sha256sums_filename='SHA256SUMS_DEV'
-  sha256sums_path="${tmp_path}/${sha256sums_filename}"
-  sha256sums_url="${remote_url}/${setup_remote_name}/releases/download/${version}/${sha256sums_filename}"
+  info 'verifying checksums...'
 
-  if [[ ! -f "$sha256sums_path" ]]; then
-    curl --fail --location --show-error --silent --output "$sha256sums_path" "$sha256sums_url" \
-      || die "download failed for ${sha256sums_url}"
-  fi
+  cd "$stage_path" \
+    && awk -v name="$bundle_filename" '$2 == name' "$sha256sums_path" \
+      | sha256sum --check --quiet --strict \
+    || die 'checksum verification failed'
 
-  cd "$tmp_path" || die "failed to change working directory to ${tmp_path}"
-
-  sha256sum --check --quiet "$sha256sums_path" || die 'checksum verification failed'
   success 'checksums verified'
 
-  for file in "${setup_files[@]}"; do
-    runfile="${tmp_path}/${file}"
+  info 'unpacking setup files...'
 
-    bash "$runfile" "$version" || die "${runfile} failed"
+  tar --extract --gzip --file "$bundle_path" --directory "$stage_path" \
+    || die 'failed to unpack setup files'
+
+  success 'setup files unpacked'
+
+  for file in "${setup_files[@]}"; do
+    bash "${source_path}/scripts/${file}" "$version" "file://${source_path}" \
+      || die "${file} failed"
   done
 
   sudo shutdown --reboot +10 || die 'system reboot failed'

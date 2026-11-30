@@ -138,7 +138,7 @@ vm-keys
 
 ### Desktop Setup Features
 
-For Debian desktop systems `setup-desktop.sh` will do the following:
+For Debian desktop systems `setup-desktop.sh` downloads the release's `setup-debian-<version>.tar.gz` bundle of scripts and config files, verifies it against `SHA256SUMS_DESKTOP`, then does the following:
 
 1. Update & upgrade all deb packages with `apt-get`
 2. Install the following deb packages with `apt-get`
@@ -265,7 +265,7 @@ For Debian desktop systems `setup-desktop.sh` will do the following:
 
 ### Server Setup Features
 
-For Debian server systems `setup-server.sh` will do the following:
+For Debian server systems `setup-server.sh` downloads the release's `setup-debian-<version>.tar.gz` bundle of scripts and config files, verifies it against `SHA256SUMS_SERVER`, then does the following:
 
 1. Update & upgrade all packages with `apt-get`
 2. Install the following packages with `apt-get`
@@ -309,7 +309,7 @@ For Debian server systems `setup-server.sh` will do the following:
 
 ### Dev Setup Features
 
-For Debian development VMs `setup-dev.sh` will do the following:
+For Debian development VMs `setup-dev.sh` downloads the release's `setup-debian-<version>.tar.gz` bundle of scripts and config files, verifies it against `SHA256SUMS_DEV`, then does the following:
 
 1. Update & upgrade all packages with `apt-get`
 2. Install the following packages with `apt-get`

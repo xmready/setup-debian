@@ -78,7 +78,8 @@ main() {
   remote_raw_url='https://raw.githubusercontent.com'
   setup_remote_name='xmready/setup-debian'
   version="${1:-main}"
-  setup_configs_url="${remote_raw_url}/${setup_remote_name}/${version}/configs"
+  setup_base_url="${2:-${remote_raw_url}/${setup_remote_name}/${version}}"
+  setup_configs_url="${setup_base_url}/configs"
   tmux_conf_filename='.tmux.conf'
   tmux_conf_dev_url="${setup_configs_url}/${tmux_conf_filename}-dev"
   tmux_conf_path="${HOME}/${tmux_conf_filename}"

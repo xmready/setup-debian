@@ -78,7 +78,8 @@ main() {
   remote_raw_url='https://raw.githubusercontent.com'
   setup_remote_name='xmready/setup-debian'
   version="${1:-main}"
-  setup_configs_url="${remote_raw_url}/${setup_remote_name}/${version}/configs"
+  setup_base_url="${2:-${remote_raw_url}/${setup_remote_name}/${version}}"
+  setup_configs_url="${setup_base_url}/configs"
   clamd_conf_filename='clamd.conf'
   clamd_conf_url="${setup_configs_url}/${clamd_conf_filename}"
   clamd_begin='# >>> setup-debian >>>'
@@ -88,7 +89,7 @@ main() {
   clamd_conf_path="/etc/clamav/${clamd_conf_filename}"
   clamav_tmp_path='/tmp/clamav'
   tmpfiles_path='/etc/tmpfiles.d/clamav-tmp.conf'
-  setup_scripts_url="${remote_raw_url}/${setup_remote_name}/${version}/scripts"
+  setup_scripts_url="${setup_base_url}/scripts"
   alert_filename='clamav-virus-alert.sh'
   alert_url="${setup_scripts_url}/${alert_filename}"
   alert_path="/etc/clamav/virusevent.d/${alert_filename}"

@@ -33,7 +33,8 @@ main() {
   remote_raw_url='https://raw.githubusercontent.com'
   setup_remote_name='xmready/setup-debian'
   version="${1:-main}"
-  setup_configs_url="${remote_raw_url}/${setup_remote_name}/${version}/configs"
+  setup_base_url="${2:-${remote_raw_url}/${setup_remote_name}/${version}}"
+  setup_configs_url="${setup_base_url}/configs"
   opencode_conf_filename='tui.json'
   opencode_conf_url="${setup_configs_url}/${opencode_conf_filename}"
   opencode_conf_path="${HOME}/.config/opencode/${opencode_conf_filename}"
