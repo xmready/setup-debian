@@ -26,7 +26,7 @@ die() { err "$@"; exit 1; }
 
 get_latest_release() {
   curl --fail --silent "https://api.github.com/repos/$1/releases/latest" |
-  grep --max-count=1 '"tag_name":' |
+  grep '"tag_name":' |
   sed -E 's/.*"tag_name": *"([^"]+)".*/\1/'
 }
 
